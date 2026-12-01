@@ -287,3 +287,55 @@ def test_cluster_split_invalid_method():
             random_seed=42,
             method="not-a-method",
         )
+
+
+@pytest.mark.parametrize(
+    "train_size, val_size, test_size",
+    [
+        (0.75, 0.25, 0.0),
+        (0.75, 0.0, 0.25),
+    ],
+    ids=["zero_test_size", "zero_val_size"],
+)
+def test_cluster_split_zero_partition_with_size_mismatch_warning(
+    train_size, val_size, test_size, synthetic_cluster_data, caplog
+):
+    """Ensure ClusterSplitter handles a 0.0 val or test split without TypeError on size mismatch."""
+    X, y = synthetic_cluster_data
+    splitter = ClusterSplitter(
+        train_size=train_size,
+        val_size=val_size,
+        test_size=test_size,
+        random_seed=42,
+        method="bemis-murcko",
+    )
+
+    with caplog.at_level("WARNING"):
+        X_train, X_val, X_test, y_train, y_val, y_test, groups = splitter.split(
+            X, y, num_iters=50
+        )
+
+    assert isinstance(X_train, pd.Series)
+    assert isinstance(y_train, pd.Series)
+    assert len(groups) == len(X)
+    assert "DO NOT match input requests due to cluster sizes" in caplog.text
+
+    # Verify the zero-sized partition is None and active partitions are disjoint and complete
+    if test_size == 0.0:
+        assert X_test is None
+        assert y_test is None
+        assert isinstance(X_val, pd.Series)
+        assert isinstance(y_val, pd.Series)
+        train_idx = set(X_train.index)
+        val_idx = set(X_val.index)
+        assert len(train_idx.intersection(val_idx)) == 0
+        assert len(X_train) + len(X_val) == len(X)
+    else:
+        assert X_val is None
+        assert y_val is None
+        assert isinstance(X_test, pd.Series)
+        assert isinstance(y_test, pd.Series)
+        train_idx = set(X_train.index)
+        test_idx = set(X_test.index)
+        assert len(train_idx.intersection(test_idx)) == 0
+        assert len(X_train) + len(X_test) == len(X)
