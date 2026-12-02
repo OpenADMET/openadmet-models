@@ -154,7 +154,7 @@ class ClusterSplitter(SplitterBase):
             subarrays_y, [train_idxs, val_idxs, test_idxs]
         )
 
-# Count a None partition as zero
+        # Count a None partition as zero
         train_frac = 0.0 if X_train is None else len(X_train) / total_elements
         val_frac = 0.0 if X_val is None else len(X_val) / total_elements
         test_frac = 0.0 if X_test is None else len(X_test) / total_elements
