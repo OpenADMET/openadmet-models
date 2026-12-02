@@ -290,20 +290,21 @@ def test_cluster_split_invalid_method():
 
 
 @pytest.mark.parametrize(
-    "train_size, val_size, test_size",
+    "val_size, test_size, expected_sizes, expected_log",
     [
-        (0.75, 0.25, 0.0),
-        (0.75, 0.0, 0.25),
+        (0.25, 0.0, [80, 20, None], "Train: 0.8, Val: 0.2, Test: 0.0"),
+        (0.0, 0.25, [80, None, 20], "Train: 0.8, Val: 0.0, Test: 0.2"),
+        (0.04, 0.21, [80, None, 20], "Train: 0.8, Val: 0.0, Test: 0.2"),
     ],
-    ids=["zero_test_size", "zero_val_size"],
+    ids=["zero_test_size", "zero_val_size", "empty_val_partition"],
 )
-def test_cluster_split_zero_partition_with_size_mismatch_warning(
-    train_size, val_size, test_size, synthetic_cluster_data, caplog
+def test_cluster_split_logs_zero_fraction_for_empty_partition(
+    val_size, test_size, expected_sizes, expected_log, synthetic_cluster_data, caplog
 ):
-    """Ensure ClusterSplitter handles a 0.0 val or test split without TypeError on size mismatch."""
+    """Log a 0.0 fraction for an empty partition when cluster sizes miss the requested split."""
     X, y = synthetic_cluster_data
     splitter = ClusterSplitter(
-        train_size=train_size,
+        train_size=0.75,
         val_size=val_size,
         test_size=test_size,
         random_seed=42,
@@ -311,31 +312,10 @@ def test_cluster_split_zero_partition_with_size_mismatch_warning(
     )
 
     with caplog.at_level("WARNING"):
-        X_train, X_val, X_test, y_train, y_val, y_test, groups = splitter.split(
-            X, y, num_iters=50
-        )
+        X_train, X_val, X_test, *_ = splitter.split(X, y, num_iters=50)
 
-    assert isinstance(X_train, pd.Series)
-    assert isinstance(y_train, pd.Series)
-    assert len(groups) == len(X)
-    assert "DO NOT match input requests due to cluster sizes" in caplog.text
-
-    # Verify the zero-sized partition is None and active partitions are disjoint and complete
-    if test_size == 0.0:
-        assert X_test is None
-        assert y_test is None
-        assert isinstance(X_val, pd.Series)
-        assert isinstance(y_val, pd.Series)
-        train_idx = set(X_train.index)
-        val_idx = set(X_val.index)
-        assert len(train_idx.intersection(val_idx)) == 0
-        assert len(X_train) + len(X_val) == len(X)
-    else:
-        assert X_val is None
-        assert y_val is None
-        assert isinstance(X_test, pd.Series)
-        assert isinstance(y_test, pd.Series)
-        train_idx = set(X_train.index)
-        test_idx = set(X_test.index)
-        assert len(train_idx.intersection(test_idx)) == 0
-        assert len(X_train) + len(X_test) == len(X)
+    partitions = [X_train, X_val, X_test]
+    assert [None if p is None else len(p) for p in partitions] == expected_sizes
+    train_idx, other_idx = (set(p.index) for p in partitions if p is not None)
+    assert train_idx.isdisjoint(other_idx)
+    assert expected_log in caplog.text
