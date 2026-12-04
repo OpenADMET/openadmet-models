@@ -45,6 +45,7 @@ procedure:
     params:
       how_to_pair: 'full'
       batch_size: 10
+      n_jobs: 0
       featurizer:
         FingerprintFeaturizer:
           fp_type: "ecfp:4"
@@ -84,7 +85,7 @@ report:
       axes_labels:
       - True pChEMBL
       - Predicted pChEMBL
-      n_repeats: 2
+      n_repeats: 1
       n_splits: 2
       pXC50: true
       random_seed: 42
