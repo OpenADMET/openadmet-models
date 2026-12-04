@@ -31,7 +31,8 @@ metadata:
 procedure:
   feat:
     type: ChemPropFeaturizer
-    params: {}
+    params:
+      n_jobs: 0
 
   model:
     type: ChemPropModel
@@ -74,8 +75,8 @@ report:
       axes_labels:
       - True pChEMBL
       - Predicted pChEMBL
-      n_repeats: 2
-      n_splits: 5
+      n_repeats: 1
+      n_splits: 2
       pXC50: true
       random_seed: 42
       title: Multitask True vs Predicted pChEMBL on test

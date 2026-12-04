@@ -26,7 +26,8 @@ metadata:
 procedure:
   feat:
     type: ChemPropFeaturizer
-    params: {}
+    params:
+      n_jobs: 0
 
   model:
     type: ChemPropModel
