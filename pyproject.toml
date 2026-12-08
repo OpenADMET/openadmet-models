@@ -228,7 +228,7 @@ pytest-xdist = "*"
 
 [tool.pixi.feature.test.tasks]
 test-unit = { cmd = "pytest -v -n auto --cov=openadmet.models --cov-report=xml --durations=10 --color=yes openadmet/models/tests/unit", description = "Run the unit tests" }
-test-integration-cpu = { cmd = "pytest -v -n auto -m cpu --cov=openadmet.models --cov-report=xml --durations=10 --color=yes openadmet/models/tests/integration", description = "Run the CPU integration tests" }
+test-integration-cpu = { cmd = "pytest -v -m cpu --cov=openadmet.models --cov-report=xml --durations=10 --color=yes openadmet/models/tests/integration", description = "Run the CPU integration tests" }
 test-integration-gpu = { cmd = "pytest -v -n auto -m gpu --cov=openadmet.models --cov-report=xml --color=yes openadmet/models/tests/integration", description = "Run the GPU integration tests" }
 
 # Environments are named <hardware>-py<version> and include the test tools
