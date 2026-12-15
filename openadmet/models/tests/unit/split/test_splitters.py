@@ -287,3 +287,35 @@ def test_cluster_split_invalid_method():
             random_seed=42,
             method="not-a-method",
         )
+
+
+@pytest.mark.parametrize(
+    "val_size, test_size, expected_sizes, expected_log",
+    [
+        (0.25, 0.0, [80, 20, None], "Train: 0.8, Val: 0.2, Test: 0.0"),
+        (0.0, 0.25, [80, None, 20], "Train: 0.8, Val: 0.0, Test: 0.2"),
+        (0.04, 0.21, [80, None, 20], "Train: 0.8, Val: 0.0, Test: 0.2"),
+    ],
+    ids=["zero_test_size", "zero_val_size", "empty_val_partition"],
+)
+def test_cluster_split_logs_zero_fraction_for_empty_partition(
+    val_size, test_size, expected_sizes, expected_log, synthetic_cluster_data, caplog
+):
+    """Log a 0.0 fraction for an empty partition when cluster sizes miss the requested split."""
+    X, y = synthetic_cluster_data
+    splitter = ClusterSplitter(
+        train_size=0.75,
+        val_size=val_size,
+        test_size=test_size,
+        random_seed=42,
+        method="bemis-murcko",
+    )
+
+    with caplog.at_level("WARNING"):
+        X_train, X_val, X_test, *_ = splitter.split(X, y, num_iters=50)
+
+    partitions = [X_train, X_val, X_test]
+    assert [None if p is None else len(p) for p in partitions] == expected_sizes
+    train_idx, other_idx = (set(p.index) for p in partitions if p is not None)
+    assert train_idx.isdisjoint(other_idx)
+    assert expected_log in caplog.text

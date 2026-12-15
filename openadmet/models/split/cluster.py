@@ -154,13 +154,19 @@ class ClusterSplitter(SplitterBase):
             subarrays_y, [train_idxs, val_idxs, test_idxs]
         )
 
+        # Count a None partition as zero
+        train_frac = 0.0 if X_train is None else len(X_train) / total_elements
+        val_frac = 0.0 if X_val is None else len(X_val) / total_elements
+        test_frac = 0.0 if X_test is None else len(X_test) / total_elements
+
         if (
-            (X_train is not None and self.train_size != len(X_train) / total_elements)
-            or (X_val is not None and self.val_size != len(X_val) / total_elements)
-            or (X_test is not None and self.test_size != len(X_test) / total_elements)
+            not np.isclose(self.train_size, train_frac)
+            or not np.isclose(self.val_size, val_frac)
+            or not np.isclose(self.test_size, test_frac)
         ):
             logging.warning(
-                f"Train/val/test sizes DO NOT match input requests due to cluster sizes: Train: {len(X_train) / total_elements}, Val: {len(X_val) / total_elements}, Test: {len(X_test) / total_elements}"
+                "Train/val/test sizes DO NOT match input requests due to cluster sizes: "
+                f"Train: {train_frac}, Val: {val_frac}, Test: {test_frac}"
             )
 
         # Return train, val and test sets
