@@ -15,6 +15,13 @@ jobs:
       mapping: ${{ steps.aws-start.outputs.mapping }}
       instances: ${{ steps.aws-start.outputs.instances }}
     steps:
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.GPU_RUNNER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GPU_RUNNER_APP_PRIVATE_KEY }}
+          permission-administration: write
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -31,7 +38,7 @@ jobs:
           # The AWS role only lets this workflow terminate instances with this tag, so keep it in step with the IAM policy
           aws_tags: '[{"Key": "gha-runner", "Value": "openadmet-models-gpu-ci"}]'
         env:
-          GH_PAT: ${{ secrets.GH_PAT }}
+          GH_PAT: ${{ steps.app-token.outputs.token }}
   self-hosted-test:
     runs-on: ${{ fromJSON(needs.start-aws-runner.outputs.instances) }} # This ensures that you only run on the instances you just provisioned
     needs:
@@ -130,6 +137,13 @@ jobs:
       - self-hosted-test
     if: ${{ always() }}
     steps:
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.GPU_RUNNER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GPU_RUNNER_APP_PRIVATE_KEY }}
+          permission-administration: write
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -140,4 +154,4 @@ jobs:
         with:
           instance_mapping: ${{ needs.start-aws-runner.outputs.mapping }}
         env:
-          GH_PAT: ${{ secrets.GH_PAT }}
+          GH_PAT: ${{ steps.app-token.outputs.token }}
