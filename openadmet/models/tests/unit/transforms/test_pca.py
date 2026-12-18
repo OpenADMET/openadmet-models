@@ -249,7 +249,9 @@ def test_pca_default_seed_is_reproducible_under_randomized_solver():
 
     first = PCATransform(n_components=50).fit(X).transform(X)
     second = PCATransform(n_components=50).fit(X).transform(X)
-    np.testing.assert_array_equal(first, second)
+
+    # Multithreaded BLAS summation order can vary around 1e-12 across identical seeded fits
+    np.testing.assert_allclose(first, second, rtol=1e-10, atol=1e-10)
 
 
 def test_pca_transform_rejects_1d_input(train_features):
