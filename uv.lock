@@ -2518,7 +2518,7 @@ requires-dist = [
     { name = "tabicl" },
     { name = "tabpfn", git = "https://github.com/PriorLabs/TabPFN.git?rev=35e57171f86fee30715d6a25e1fbe3452ea71020" },
     { name = "tabulate" },
-    { name = "torch" },
+    { name = "torch", specifier = ">=2.10,<2.16" },
     { name = "torch", marker = "sys_platform == 'linux' and extra == 'cpu'", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "openadmet-models", extra = "cpu" } },
     { name = "torch", marker = "sys_platform == 'linux' and extra == 'cuda'", index = "https://download.pytorch.org/whl/cu126", conflict = { package = "openadmet-models", extra = "cuda" } },
     { name = "torch", marker = "sys_platform != 'linux' and extra == 'cpu'" },
