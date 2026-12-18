@@ -88,6 +88,11 @@ jobs:
           python-version: "3.12"
           enable-cache: false
 
+      # PyPI rdkit links against system X11 rendering libraries that the headless AWS AMI omits
+      - name: Install system libraries for PyPI rdkit
+        if: ${{ !cancelled() }}
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxrender1 libxext6
+
       - name: Install package with uv
         if: ${{ !cancelled() }}
         run: uv sync --locked --extra test --extra cuda
