@@ -88,12 +88,16 @@ jobs:
           python-version: "3.12"
           enable-cache: false
 
+      # PyPI rdkit links against system X11 rendering libraries absent from the runner AMI; the lock timeout waits out boot-time apt updates
+      - name: Install system libraries for PyPI rdkit
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get -o DPkg::Lock::Timeout=300 update
+          sudo apt-get -o DPkg::Lock::Timeout=300 install -y --no-install-recommends libxrender1 libxext6
+
       - name: Install package with uv
         if: ${{ !cancelled() }}
-        # The PyPI rdkit wheel needs libXrender, which the runner AMI lacks; the lock timeout waits out boot-time apt updates
-        run: |
-          sudo apt-get update && sudo apt-get install -y -o DPkg::Lock::Timeout=300 libxrender1 libxext6
-          uv sync --locked --extra test --extra cuda
+        run: uv sync --locked --extra test --extra cuda
 
       - name: Check CUDA is available with uv
         if: ${{ !cancelled() }}

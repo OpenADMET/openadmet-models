@@ -173,6 +173,10 @@ and XGBoost. Pixi and conda install one shared runtime, so use one of them on ma
 with an error about ``libgomp.so.1``, install it: ``sudo apt install libgomp1`` on Debian and Ubuntu. Pixi and conda install it
 for you.
 
+**uv and pip on Linux: RDKit does not import.** The RDKit wheel uses system X11 rendering libraries. If importing RDKit fails
+with an error about ``libXrender.so.1`` or ``libXext.so.6`` on a headless Linux machine, install them with
+``sudo apt install libxrender1 libxext6`` on Debian and Ubuntu. Pixi and conda install them for you.
+
 **pip and conda on Python 3.13: molfeat.** The molfeat fork declares ``requires-python "<=3.13"``, which pip rejects on every
 3.13.x release. With pip, add ``--ignore-requires-python`` to the ``pip install -e ".[test]"`` command. With the conda files, set
 the variable for the create command:
