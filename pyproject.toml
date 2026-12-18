@@ -65,7 +65,8 @@ dependencies = [
   "tabicl",
   "tabpfn @ git+https://github.com/PriorLabs/TabPFN.git@35e57171f86fee30715d6a25e1fbe3452ea71020",
   "tabulate",
-  "torch",
+  # >=2.10 patches weights_only unpickler CVEs (CVE-2025-32434, CVE-2026-24747); <2.16 avoids torch.jit.script removal in torch_geometric 2.8.1 (via monroe)
+  "torch>=2.10,<2.16",
   "uncertainty-toolbox",
   "useful_rdkit_utils @ git+https://github.com/PatWalters/useful_rdkit_utils.git@1057ec09a6d55768ecbfa0bfe4f0d3ef3f20163f",
   "wandb<0.26.0",
@@ -207,17 +208,17 @@ python = "3.13.*"
 platforms = ["linux-64", "osx-arm64"]
 
 [tool.pixi.feature.cpu.target.linux-64.dependencies]
-pytorch-cpu = "*"
+pytorch-cpu = ">=2.10,<2.16"
 
 [tool.pixi.feature.cpu.target.osx-arm64.dependencies]
-pytorch = "*"
+pytorch = ">=2.10,<2.16"
 
 [tool.pixi.feature.cuda]
 platforms = ["linux-64-cuda-12"]
 
 # Restrict to CUDA 12 builds; the linux-64-cuda-12 platform declares a driver that supports CUDA 12
 [tool.pixi.feature.cuda.dependencies]
-pytorch-gpu = "*"
+pytorch-gpu = ">=2.10,<2.16"
 cuda-version = ">=12,<13"
 
 [tool.pixi.feature.test.dependencies]
