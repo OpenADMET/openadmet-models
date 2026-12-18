@@ -90,7 +90,10 @@ jobs:
 
       - name: Install package with uv
         if: ${{ !cancelled() }}
-        run: uv sync --locked --extra test --extra cuda
+        # The PyPI rdkit wheel needs libXrender, which the runner AMI lacks; the lock timeout waits out boot-time apt updates
+        run: |
+          sudo apt-get update && sudo apt-get install -y -o DPkg::Lock::Timeout=300 libxrender1 libxext6
+          uv sync --locked --extra test --extra cuda
 
       - name: Check CUDA is available with uv
         if: ${{ !cancelled() }}
